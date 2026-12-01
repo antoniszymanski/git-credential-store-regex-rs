@@ -43,7 +43,7 @@ fn main() -> Result<(), Error> {
 }
 
 fn command_get(file: Option<PathBuf>) -> Result<(), Error> {
-    let gc = GitCredential::from_reader(io::stdin()).context(ParseCredentialCtx)?;
+    let gc = GitCredential::from_reader(io::stdin().lock()).context(ParseCredentialCtx)?;
     let Some((mut file, path)) = open_credentials(file).context(OpenCredentialsCtx)? else {
         return Ok(());
     };
@@ -59,7 +59,7 @@ fn command_get(file: Option<PathBuf>) -> Result<(), Error> {
             username: Some(entry.credentials.username.into_owned()),
             password: Some(entry.credentials.password.into_owned()),
         })
-        .map_or_else(|| Ok(()), |gc| gc.to_writer(io::stdout()).context(WriteCredentialCtx))
+        .map_or_else(|| Ok(()), |gc| gc.to_writer(io::stdout().lock()).context(WriteCredentialCtx))
 }
 
 fn open_credentials(file: Option<PathBuf>) -> Result<Option<(File, PathBuf)>, io::Error> {
