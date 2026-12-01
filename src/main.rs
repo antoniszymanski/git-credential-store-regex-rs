@@ -47,8 +47,8 @@ fn command_get(file: Option<PathBuf>) -> Result<(), Error> {
     let Some((mut file, path)) = open_credentials(file).context(OpenCredentialsCtx)? else {
         return Ok(());
     };
-    let mut content = String::new();
-    file.read_to_string(&mut content).context(ReadCredentialsCtx { path: &path })?;
+    let mut content = Vec::new();
+    file.read_to_end(&mut content).context(ReadCredentialsCtx { path: &path })?;
     let Some(gc) = parse_credentials(&content, &path)?
         .into_iter()
         .find(|entry| is_match(&gc, entry))
@@ -86,8 +86,8 @@ fn open_credentials(file: Option<PathBuf>) -> Result<Option<(File, PathBuf)>, io
     Ok(None)
 }
 
-fn parse_credentials<'a>(input: &'a str, path: &Path) -> Result<Vec<Entry<'a>>, Error> {
-    let deserializer = &mut serde_json::Deserializer::from_str(input);
+fn parse_credentials<'a>(input: &'a [u8], path: &Path) -> Result<Vec<Entry<'a>>, Error> {
+    let deserializer = &mut serde_json::Deserializer::from_slice(input);
     serde_path_to_error::deserialize(deserializer).context(ParseCredentialsCtx { path })
 }
 
