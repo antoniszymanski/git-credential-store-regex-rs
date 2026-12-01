@@ -23,6 +23,9 @@ clap_complete_command = { version = "0.6.1", features = ["carapace", "nushell"] 
 clap_mangen = "0.3.3"
 remove_dir_all = "1.0.0"
 
+[lints.clippy]
+pedantic = "warn"
+
 [profile.release]
 lto = true
 codegen-units = 1

@@ -140,7 +140,7 @@ impl<'de> DeserializeAs<'de, Regex> for AnchoredRegex {
     {
         struct Visitor;
 
-        impl<'de> serde::de::Visitor<'de> for Visitor {
+        impl serde::de::Visitor<'_> for Visitor {
             type Value = Regex;
 
             fn expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result {
