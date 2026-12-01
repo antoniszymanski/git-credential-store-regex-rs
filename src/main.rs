@@ -31,6 +31,8 @@ enum Error {
     ReadCredentials { source: io::Error, path: PathBuf },
     #[snafu(display("Failed to parse from {}", path.display()))]
     ParseCredentials { source: serde_path_to_error::Error<serde_json::Error>, path: PathBuf },
+    #[snafu(display("Failed to parse from {}", path.display()))]
+    TrailingData { source: serde_json::Error, path: PathBuf },
 }
 
 #[snafu::report]
@@ -87,8 +89,10 @@ fn open_credentials(file: Option<PathBuf>) -> Result<Option<(File, PathBuf)>, io
 }
 
 fn parse_credentials<'a>(input: &'a [u8], path: &Path) -> Result<Vec<Entry<'a>>, Error> {
-    let deserializer = &mut serde_json::Deserializer::from_slice(input);
-    serde_path_to_error::deserialize(deserializer).context(ParseCredentialsCtx { path })
+    let mut deserializer = serde_json::Deserializer::from_slice(input);
+    let entries = serde_path_to_error::deserialize(&mut deserializer).context(ParseCredentialsCtx { path })?;
+    deserializer.end().context(TrailingDataCtx { path })?;
+    Ok(entries)
 }
 
 fn is_match(gc: &GitCredential, entry: &Entry) -> bool {
