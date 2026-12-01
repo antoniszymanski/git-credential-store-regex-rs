@@ -38,10 +38,10 @@ jobs:
           version: latest
           args: latest --remove-prefix
 
-      - name: Install cargo-edit
+      - name: Install cargo-edit and cargo-outdir
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-edit
+          tool: cargo-edit cargo-outdir
 
       - name: Set the version in Cargo.toml
         run: cargo set-version ${{ steps.version.outputs.output }}
@@ -53,8 +53,25 @@ jobs:
           git add .
           git commit -m "Release v${{ steps.version.outputs.output }}"
 
+      - name: Resolve Cargo output directory
+        id: cargo-outdir
+        run: |
+          out_dir=$(cargo outdir --no-names)
+          test -d "$out_dir/completions"
+          test -d "$out_dir/man"
+          echo "out-dir=$out_dir" >> "$GITHUB_OUTPUT"
+
+      - name: Upload completions and man pages
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-assets
+          path: |
+            ${{ steps.cargo-outdir.outputs.out-dir }}/completions
+            ${{ steps.cargo-outdir.outputs.out-dir }}/man
+          if-no-files-found: error
+
       - name: Publish
-        run: cargo publish --no-verify
+        run: cargo publish
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
 
@@ -85,6 +102,11 @@ jobs:
         with:
           ref: ${{ needs.create-release.outputs.ref }}
 
+      - name: Download completions and man pages
+        uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+
       - if: ${{ matrix.build-tool == 'cargo-zigbuild' }}
         name: Set up Zig
         uses: mlugg/setup-zig@v2
@@ -103,4 +125,4 @@ jobs:
           build-tool: ${{ matrix.build-tool }}
           ref: ${{ needs.create-release.outputs.ref }}
           token: ${{ secrets.GITHUB_TOKEN }}
-          include: completions,man
+          include: completions man
