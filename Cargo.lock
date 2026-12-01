@@ -401,7 +401,7 @@ dependencies = [
 
 [[package]]
 name = "git-credential-store-regex"
-version = "1.0.1"
+version = "1.0.2"
 dependencies = [
  "build-rs",
  "clap",
