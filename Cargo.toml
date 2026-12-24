@@ -30,3 +30,4 @@ pedantic = "warn"
 [profile.release]
 lto = true
 codegen-units = 1
+trim-paths = "all"
