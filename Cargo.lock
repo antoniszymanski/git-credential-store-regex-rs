@@ -117,9 +117,9 @@ dependencies = [
 
 [[package]]
 name = "build-rs"
-version = "0.3.6"
+version = "0.4.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f33498dde6d47bf09454b1c7221c888ddb2a59000b3b45fa155627d98fcb646e"
+checksum = "34ecc1506613072233678b517269066523e1116feaefac96558b78091f1874e9"
 dependencies = [
  "unicode-ident",
 ]
